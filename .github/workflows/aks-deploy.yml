@@ -71,11 +71,11 @@ jobs:
             --resource-group "${{ vars.AKS_RESOURCE_GROUP }}" \
             --name "${{ vars.AKS_CLUSTER_NAME }}" \
             --overwrite-existing
-
+          
       - name: Update image in Kubernetes manifest
         run: |
           IMAGE="$ACR_LOGIN_SERVER/$IMAGE_NAME:$IMAGE_TAG"
-          sed -i -E "s#(^[[:space:]]*image:[[:space:]]*).*$#\\1$IMAGE#" manifest/deployment.yaml
+          python3 -c 'import os,re; p="manifest/deployment.yaml"; s=open(p).read(); s,n=re.subn(r"(?m)^(\s*image:\s*).*$",lambda m:m.group(1)+os.environ["IMAGE"],s); n or exit("No image found"); open(p,"w").write(s)' 
           echo "Deploying $IMAGE"
 
       - name: Apply Kubernetes manifests
