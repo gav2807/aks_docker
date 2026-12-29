@@ -75,7 +75,8 @@ jobs:
       - name: Update image in Kubernetes manifest
         run: |
           IMAGE="$ACR_LOGIN_SERVER/$IMAGE_NAME:$IMAGE_TAG"
-          python3 -c 'import os,re; p="manifest/deployment.yaml"; s=open(p).read(); s,n=re.subn(r"(?m)^(\s*image:\s*).*$",lambda m:m.group(1)+os.environ["IMAGE"],s); n or exit("No image found"); open(p,"w").write(s)' 
+          export IMAGE
+          python3 -c 'import os,re; p="manifest/deployment.yaml"; s=open(p).read(); s,n=re.subn(r"(?m)^(\s*image:\s*).*$",lambda m:m.group(1)+os.environ["IMAGE"],s); n or exit("No image found"); open(p,"w").write(s)'
           echo "Deploying $IMAGE"
 
       - name: Apply Kubernetes manifests
